@@ -8,7 +8,7 @@ const sendEmail = require("../utils/sendingEmail");
 async function signup(req,res){
     try{
     let{username,email,password,role}=req.body
-    let profile_picture=req.file? req.file.path:null  // null في حالة لو كان في ملف اتبعت اخد المسار بتاعه واخزنه يف الداتا بيز لو مفيش هخلي قيمته بتساوي 
+    let profile_picture=req.file? req.file.path:null   
    console.log("req.file.path:", profile_picture);
     
    //  Step 1: Check if email or password is missing
@@ -22,11 +22,11 @@ async function signup(req,res){
          return res.status(409).json({ message: "Email already in use." });
     }
     
-    // 🔐 Step 3: Hash the password
+    //  Step 3: Hash the password
        const saltRounds = 10;
     let hashed_password=await bcrypt.hash(password,saltRounds)
 
-    // 💾 Step 4: Save the user in DB 
+    // Step 4: Save the user in DB 
     let user_collection= await users.create({
         username,
         email,
@@ -41,7 +41,7 @@ async function signup(req,res){
     let refresh_token=generateRefreshToken(user_collection._id,user_collection.role)
 
  
-     // Step 6: httponlycookie واخليها تتخزن في res  مع refreshtoken  انا ييعت Set refresh token in HTTP-only cookie
+     // Step 6: Set refresh token in HTTP-only cookie
      res.cookie("refreshToken",refresh_token,{
         httpOnly:true,
         //secure:true,
@@ -50,12 +50,12 @@ async function signup(req,res){
      })
 
       // Step 7: Return success with access token and user info
-    let{password:_,...userData}=user_collection.toObject()  // js object بس هيعرضها للمستخدم ك document  اللي علي methods  وكل save,populate  ولكن اقدر اعمل عليه بعد كدا js object دا ك document كدا هيرجعلي 
+    let{password:_,...userData}=user_collection.toObject()   
 
     res.status(200).json({
         message:"sign up successful",
         accessToken:access_token,
-        user:userData  // password وانا استثنيت _id,username,email كدا هيكون شايل 
+        user:userData   
 })         
 } 
 catch(err){
@@ -129,7 +129,7 @@ async function logout(req,res) {
         httpOnly:true,
         sameSite:"lax",
         maxAge: 7*24*60*60*60
-    })//  اللي انا كنت حطاها configrations بنفس refresh token همسح 
+    })
 
      res.status(200).json({ message: "Logged out successfully" });
     }
