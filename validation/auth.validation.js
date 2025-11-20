@@ -16,7 +16,7 @@ const strongPassword=(field="password")=>{
  
 
 const registerValidator=[
-  body("username").trim().notEmpty().withMessage("Name is required").isLength({min:2}).withMessage("Name must be at least 2 characters"),
+  body("username").trim().notEmpty().withMessage("Name is required").isLength({min:2}).withMessage("Name must be at least 2 characters").escape(),
   body("email").notEmpty().isEmail().withMessage("Invalid email format").normalizeEmail(),
   strongPassword("password")
 ]
@@ -25,7 +25,8 @@ const registerValidator=[
 
 
 const loginValidators=[
-
+ body("email").trim().notEmpty().withMessage("email is required").isEmail().withMessage("Invalid email format").normalizeEmail(),
+ body("password").trim().notEmpty().withMessage("Password is required")
 ]
 
 

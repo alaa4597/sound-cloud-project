@@ -1,5 +1,6 @@
 const users = require("../models/users.models")
 const bcrypt=require("bcrypt");
+const {matchedData}=require("express-validator")
 const { generateAccessToken, generateRefreshToken, generateResetToken } = require("../utils/tokens");
 const sendEmail = require("../utils/sendingEmail");
 
@@ -7,14 +8,14 @@ const sendEmail = require("../utils/sendingEmail");
 //signup
 async function signup(req,res){
     try{
-    let{username,email,password,role}=req.body
+    let{username,email,password,role}=matchedData(req)
     let profile_picture=req.file? req.file.path:null   
    console.log("req.file.path:", profile_picture);
     
    //  Step 1: Check if email or password is missing
-    if(!username || !email || !password){
-        return res.status(400).json({ message: "Username,Email and password are required." });
-    }
+    // if(!username || !email || !password){
+    //     return res.status(400).json({ message: "Username,Email and password are required." });
+    // }
 
     //  Step 2: Check if user already exists
     let foundUser=await users.findOne({email})
@@ -68,7 +69,7 @@ catch(err){
 //login
 async function login(req,res) {
     try{
-    let{username,email,password}=req.body
+    let{email,password}=matchedData(req)
 
     //2. Find the User by Email
     let foundUser=await users.findOne({email})
